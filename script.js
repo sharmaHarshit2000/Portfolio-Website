@@ -1,100 +1,177 @@
-document.addEventListener("DOMContentLoaded", () => {
-  // --- Mobile Menu Toggle ---
-  const menuToggle = document.querySelector(".menu-toggle");
-  const navlist = document.querySelector(".navlist");
+(function () {
+  "use strict";
 
-  menuToggle.addEventListener("click", () => {
-    navlist.classList.toggle("active");
-  });
+  const root = document.documentElement;
+  const header = document.querySelector(".site-header");
+  const menuBtn = document.getElementById("menu-toggle");
+  const navLinks = document.getElementById("nav-links");
+  const themeBtn = document.getElementById("theme-toggle");
 
-  // Close navlist when a link is clicked (for mobile)
-  navlist.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      navlist.classList.remove("active");
-    });
-  });
-
-  // --- "Change Text" Animation (Placeholder for dynamic text) ---
-  const words = [
-    "MERN Stack Developer",
-    "Full-Stack Developer",
-    "Frontend Developer",
-    "Backend Developer",
-  ];
-  let i = 0;
-  const wordSpan = document.querySelector(".change-text .word");
-
-  // Function to update the word
-  function changeWord() {
-    wordSpan.textContent = words[i];
-    i = (i + 1) % words.length;
+  /* ---------- Theme ---------- */
+  function currentTheme() {
+    const set = root.getAttribute("data-theme");
+    if (set) return set;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
 
-  setInterval(changeWord, 3000);
-  changeWord();
+  function paintThemeIcon() {
+    const icon = themeBtn.querySelector("i");
+    const dark = currentTheme() === "dark";
+    icon.className = dark ? "bx bx-sun" : "bx bx-moon";
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  }
 
-  // --- Active Navigation Link Scrolling ---
-  const sections = document.querySelectorAll("section");
-  const navLinks = document.querySelectorAll(".navlist a");
-
-  window.addEventListener("scroll", () => {
-    let current = "";
-    sections.forEach((section) => {
-      const sectionTop = section.offsetTop;
-      const sectionHeight = section.clientHeight;
-      if (scrollY >= sectionTop - sectionHeight / 3) {
-        current = section.getAttribute("id");
-      }
-    });
-
-    navLinks.forEach((link) => {
-      link.classList.remove("active");
-      if (link.getAttribute("href").includes(current)) {
-        link.classList.add("active");
-      }
-    });
+  themeBtn.addEventListener("click", () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch (e) {
+      /* storage blocked: theme still applies for this visit */
+    }
+    paintThemeIcon();
   });
 
-  // --- Project Filtering ---
-  const filterButtons = document.querySelectorAll(".filter-buttons .btn");
-  const portfolioItems = document.querySelectorAll(
-    ".protfolio-gallery .port-box"
-  );
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeIcon);
+  paintThemeIcon();
 
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      filterButtons.forEach((btn) => btn.classList.remove("active"));
-      button.classList.add("active");
+  /* ---------- Mobile menu ---------- */
+  function setMenu(open) {
+    navLinks.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuBtn.querySelector("i").className = open ? "bx bx-x" : "bx bx-menu";
+  }
 
-      const filter = button.dataset.filter;
+  menuBtn.addEventListener("click", () => setMenu(!navLinks.classList.contains("open")));
+  navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setMenu(false);
+  });
+  document.addEventListener("click", (e) => {
+    if (navLinks.classList.contains("open") && !e.target.closest(".nav")) setMenu(false);
+  });
 
-      portfolioItems.forEach((item) => {
-        if (filter === "all" || item.dataset.filter === filter) {
-          item.style.display = "block";
-        } else {
-          item.style.display = "none";
-        }
+  /* ---------- Header shadow + active link ---------- */
+  const sections = Array.from(document.querySelectorAll("main section[id]"));
+  const links = Array.from(navLinks.querySelectorAll("a"));
+
+  function onScroll() {
+    header.classList.toggle("scrolled", window.scrollY > 8);
+    const y = window.scrollY + window.innerHeight * 0.35;
+    let current = "";
+    sections.forEach((s) => {
+      if (s.offsetTop <= y) current = s.id;
+    });
+    links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + current));
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Project filters ---------- */
+  const chips = document.querySelectorAll(".filters .chip");
+  const projects = document.querySelectorAll(".projects-grid .project");
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const f = chip.dataset.filter;
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle("active", on);
+        c.setAttribute("aria-pressed", String(on));
+      });
+      projects.forEach((p) => {
+        const cats = (p.dataset.category || "").split(" ");
+        p.hidden = !(f === "all" || cats.includes(f));
       });
     });
   });
 
-  // --- Contact Form Submission ---
-  const contactForm = document.getElementById("contact-form");
-  const successMessage = document.getElementById("success-message");
-
-  contactForm.addEventListener("submit", (e) => {
-    e.preventDefault(); // Prevent default form submission
-
-    contactForm.style.display = "none";
-    successMessage.style.display = "block";
-
-    contactForm.reset();
-  });
-});
-
-document.addEventListener("DOMContentLoaded", function () {
-  const yearSpan = document.getElementById("current-year");
-  if (yearSpan) {
-    yearSpan.textContent = new Date().getFullYear();
+  /* ---------- Reveal on scroll ---------- */
+  const revealEls = document.querySelectorAll(
+    ".section-head, .about-body, .timeline-item, .skill-card, .project, .cert, .contact-intro, .form-card"
+  );
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add("in");
+            io.unobserve(en.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px" }
+    );
+    revealEls.forEach((el) => {
+      el.classList.add("reveal");
+      io.observe(el);
+    });
   }
-});
+
+  /* ---------- Contact form (Netlify Forms) ---------- */
+  const form = document.getElementById("contact-form");
+  const status = document.getElementById("form-status");
+  const submitBtn = document.getElementById("submit-btn");
+  const EMAIL = "harshitsharma9989@gmail.com";
+
+  function setStatus(kind, html) {
+    status.className = "form-status " + kind;
+    status.innerHTML = html;
+  }
+
+  function validate() {
+    let ok = true;
+    ["name", "email", "message"].forEach((id) => {
+      const el = form.elements[id];
+      const valid = el.checkValidity() && el.value.trim() !== "";
+      el.setAttribute("aria-invalid", String(!valid));
+      if (!valid && ok) {
+        el.focus();
+        ok = false;
+      }
+    });
+    return ok;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (submitBtn.disabled) return; // stop double submits
+    if (!validate()) {
+      setStatus("error", "Please fill in your name, a valid email and a message.");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    setStatus("", "Sending…");
+
+    try {
+      const body = new URLSearchParams(new FormData(form)).toString();
+      const res = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      form.reset();
+      form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+      setStatus("ok", "Thanks! Your message has been sent. I'll reply soon.");
+    } catch (err) {
+      setStatus(
+        "error",
+        'Sorry, the message could not be sent. Please email me at <a href="mailto:' +
+          EMAIL +
+          '">' +
+          EMAIL +
+          "</a>."
+      );
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  /* ---------- Footer year ---------- */
+  const year = document.getElementById("current-year");
+  if (year) year.textContent = String(new Date().getFullYear());
+})();
