@@ -1,74 +1,49 @@
-# 🧑‍💻 Personal Portfolio Website
+# Harshit Sharma: Portfolio
 
-A modern, responsive **portfolio website** to showcase my **projects**, **skills**, and **certifications**. Built using HTML, CSS, and JavaScript — this site reflects my personal branding and professional journey as a developer.
+Personal portfolio of **Harshit Sharma**, Full-Stack Software Engineer (Bengaluru).
 
----
+- Live: https://portfolios-personals.netlify.app/
+- LinkedIn: https://www.linkedin.com/in/harshitsharma-tech
+- GitHub: https://github.com/sharmaHarshit2000
 
-## 🚀 Live Demo
+## What's inside
 
-- 👉 [Visit the Portfolio Website](https://portfolios-personals.netlify.app/)
-- 📦 [GitHub Repository](https://github.com/sharmaHarshit2000/Portfolio-Website)
-- 🧾 [Resume (PDF)](./resume/Harshit-Resume.pdf)
+- **Hero** with current role, highlights and resume download
+- **Experience** timeline
+- **Skills** grouped by area (Frontend, Backend, AI & LLMs, Databases, Cloud, Quality)
+- **Projects** with filters (Full-Stack / Backend / Frontend)
+- **Certifications** with downloadable certificates
+- **Contact form** that really sends messages (Netlify Forms), with an email fallback
+- Light and dark themes (follows the system, with a toggle), fully responsive, accessible
+  (keyboard focus, skip link, reduced-motion support), SEO and social-share meta tags
 
----
+## Tech
 
-## 📌 Features
+Plain **HTML, CSS and JavaScript**. No build step, no dependencies.
 
-- 🎯 Clean and modern UI
-- 🧠 List of skills and tech stack
-- 🧾 Certifications section
-- 🧳 Resume download/view
-- 🧩 Smooth scrolling and interactivity
-- 📱 Fully responsive for all devices
+## Run locally
 
----
-
-## 🛠️ Tech Stack
-
-- **HTML5** – Semantic structure
-- **CSS3** – Responsive layout and animations
-- **JavaScript (Vanilla)** – DOM interactions and dynamic content
-
----
-
-## 📂 Project Structure
-
-```
-Portfolio-Website/
-│
-├── certifications/
-├── img/
-├── resume/
-│
-├── index.html
-├── script.js
-├── styles.css
-└── readme.md
+```bash
+python3 -m http.server 5173
+# open http://127.0.0.1:5173
 ```
 
----
+## Deploy
 
-## 🌐 How to Use
+Hosted on **Netlify** from the `main` branch; every push deploys automatically.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/sharmaHarshit2000/Portfolio-Website.git
-   ```
-2. **Open in browser:**  
-   No server setup required. Simply open `index.html` in your browser.
+Contact form: in Netlify go to **Site configuration → Forms** and make sure **form detection is enabled**.
+Submissions then appear under **Forms → contact**; add an email notification there to get each message in
+your inbox.
 
-3. **Customize:**
-   - Replace dummy images and text under `img/` and `certifications/`.
-   - Add or update your resume PDF under `resume/`.
-   - Edit HTML sections to reflect your real projects and skills.
+## Project structure
 
----
-
-## 🖼️ Screenshots
-
-![Portfolio Screenshot](./img/screenshot.png)
-
----
-
-> This is my portfolio website.  
-> [Live Demo](https://portfolios-personals.netlify.app/) | [GitHub](https://github.com/sharmaHarshit2000/Portfolio-Website)
+```
+index.html        page content
+styles.css        design (theme tokens at the top)
+script.js         menu, theme toggle, project filters, contact form
+img/              profile photo, favicon
+projects/         project screenshots
+certifications/   certificate images (cert-*.png) and PDFs
+resume/           Harshit-Resume.pdf
+```
